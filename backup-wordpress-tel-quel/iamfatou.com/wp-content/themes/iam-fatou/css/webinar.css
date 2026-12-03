@@ -1,0 +1,259 @@
+/*
+ * Pages webinar (inscription + remerciement). Mobile d'abord (375 px), puis on élargit.
+ * CHARTE : tant que la charte de Cyrielle n'est pas fournie, tout se règle
+ * avec les variables ci-dessous (couleurs, typos, couleurs des 7 pictos).
+ */
+@font-face { font-family: Tanker; src: url("fonts/Tanker-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: OSGRegular; src: url("fonts/OldschoolGrotesk_W-Regular.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: OSGMedium; src: url("fonts/OldschoolGrotesk_W-Medium.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: OSGBold; src: url("fonts/OldschoolGrotesk_W-Bold.woff2") format("woff2"); font-display: swap; }
+
+:root {
+  /* Couleurs */
+  --wb-orange: #e35e37;
+  --wb-ink: #121921;
+  --wb-cream: #efe6dd;
+  --wb-card: #fbf6f0;
+  --wb-muted: #4a443c;
+  /* Typographies */
+  --wb-display: Tanker, Impact, "Arial Narrow", sans-serif;
+  --wb-body: OSGRegular, Arial, sans-serif;
+  --wb-body-medium: OSGMedium, Arial, sans-serif;
+  --wb-body-bold: OSGBold, Arial, sans-serif;
+  /* Pictos des 7 secrets : fond + couleur du chiffre */
+  --wb-c1: #f7d45a; --wb-t1: #121921;
+  --wb-c2: #55ba6e; --wb-t2: #121921;
+  --wb-c3: #94c5f6; --wb-t3: #121921;
+  --wb-c4: #f2b4d5; --wb-t4: #121921;
+  --wb-c5: #6d14f4; --wb-t5: #efe6dd;
+  --wb-c6: #e35e37; --wb-t6: #121921;
+  --wb-c7: #1c2340; --wb-t7: #efe6dd;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body.wb {
+  margin: 0;
+  background: var(--wb-cream);
+  color: var(--wb-ink);
+  font-family: var(--wb-body);
+  font-size: 17px;
+  line-height: 1.55;
+}
+.wb img { max-width: 100%; height: auto; display: block; }
+.wb h1, .wb h2, .wb h3 { margin: 0; font-weight: 400; }
+.wb h1, .wb h2 { font-family: var(--wb-display); text-transform: uppercase; line-height: 1.02; }
+.wb p { margin: 0; }
+:where(.wb) a { color: inherit; }
+.wb :focus-visible { outline: 3px solid var(--wb-ink); outline-offset: 3px; }
+.wb_wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+.skip { position: absolute; left: -999px; top: 0; background: var(--wb-ink); color: var(--wb-cream); padding: 10px 14px; z-index: 50; }
+.skip:focus { left: 8px; top: 8px; }
+
+/* États du live : avant / après */
+[data-state="live"] .only_ended, [data-state="ended"] .only_live { display: none !important; }
+
+/* Repère "à fournir" */
+.wb_missing {
+  background: rgba(255, 255, 255, 0.55);
+  outline: 2px dashed var(--wb-ink);
+  outline-offset: 2px;
+  padding: 0 4px;
+  font-family: var(--wb-body-bold);
+}
+
+.wb_ended_msg { font-family: var(--wb-display); text-transform: uppercase; font-size: 24px; }
+
+/* ---------- Boutons et formulaire ---------- */
+.wb_btn {
+  display: inline-flex; align-items: center; justify-content: center; text-align: center;
+  min-height: 58px; padding: 10px 28px; width: 100%;
+  background: var(--wb-ink); color: var(--wb-cream);
+  border: 3px solid var(--wb-ink); border-radius: 999px;
+  font-family: var(--wb-display); font-size: 21px; letter-spacing: 0.02em; text-transform: uppercase; line-height: 1.1;
+  text-decoration: none; cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+.wb_btn:hover { background: var(--wb-cream); color: var(--wb-ink); transform: translateY(-2px); }
+.wb_btn[disabled] { opacity: 0.65; cursor: wait; transform: none; }
+.wb_btn.is_light { background: var(--wb-cream); color: var(--wb-ink); }
+.wb_btn.is_light:hover { background: var(--wb-ink); color: var(--wb-cream); }
+.wb_btn_row { margin-top: 28px; display: flex; justify-content: center; }
+.wb_btn_row .wb_btn { max-width: 420px; }
+
+.wb_form_card {
+  background: var(--wb-card); color: var(--wb-ink);
+  border: 3px solid var(--wb-ink); border-radius: 22px;
+  box-shadow: 0 7px 0 var(--wb-ink);
+  padding: 20px 18px 18px;
+}
+.wb_form { display: grid; gap: 14px; }
+.wb_field label { display: block; font-family: var(--wb-body-bold); font-size: 15px; margin-bottom: 6px; }
+.wb_field input {
+  width: 100%; height: 54px; padding: 0 16px;
+  border: 2px solid var(--wb-ink); border-radius: 12px; background: #fff;
+  font: 17px/1 var(--wb-body); color: var(--wb-ink);
+}
+.wb_field input.is_invalid { border-color: #b3261e; background: #fff4f2; }
+.wb_consent { display: grid; grid-template-columns: 24px 1fr; gap: 10px; align-items: start; font-size: 13px; line-height: 1.45; color: var(--wb-muted); }
+.wb_consent input { width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--wb-ink); }
+.wb_consent a { text-decoration: underline; }
+.wb_trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.wb_error { color: #b3261e; font-family: var(--wb-body-bold); font-size: 14px; }
+.wb_note { margin-top: 12px; font-size: 13px; line-height: 1.5; color: var(--wb-muted); }
+
+/* ---------- Compte à rebours ---------- */
+.wb_countdown { margin-top: 22px; }
+.wb_countdown_label { font-family: var(--wb-body-bold); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px; }
+.wb_cd { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.wb_cd div { background: var(--wb-ink); color: var(--wb-cream); border-radius: 14px; padding: 10px 4px 8px; text-align: center; }
+.wb_cd b { display: block; font-family: var(--wb-display); font-weight: 400; font-size: 34px; line-height: 1; font-variant-numeric: tabular-nums; }
+.wb_cd small { display: block; margin-top: 4px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.8; }
+
+/* ---------- 1. En-tête ---------- */
+.wb_hero { background: var(--wb-orange); padding: 20px 0 44px; }
+.wb_hero_grid { display: grid; gap: 18px; }
+.wb_hero_photo { display: flex; align-items: center; gap: 14px; }
+.wb_hero_photo img { width: 76px; height: 76px; border-radius: 50%; object-fit: cover; object-position: 50% 18%; border: 3px solid var(--wb-ink); flex-shrink: 0; }
+.wb_hero_name { font-family: var(--wb-body-bold); font-size: 15px; line-height: 1.3; }
+.wb_hero_name span { display: block; font-family: var(--wb-body); font-size: 13px; }
+.wb_eyebrow { font-family: var(--wb-body-bold); font-size: 14px; line-height: 1.45; }
+.wb_eyebrow b { display: inline-block; background: var(--wb-ink); color: var(--wb-cream); border-radius: 999px; padding: 2px 12px; margin-bottom: 8px; font-weight: 400; letter-spacing: 0.05em; text-transform: uppercase; font-size: 12px; }
+.wb_hero h1 { margin-top: 10px; font-size: clamp(34px, 9.6vw, 62px); }
+.wb_sub { margin-top: 20px; font-family: var(--wb-body-medium); font-size: 17px; line-height: 1.45; max-width: 36em; }
+.wb_hero .wb_form_card { margin-top: 22px; }
+
+/* ---------- Sections ---------- */
+.wb_sec { padding: 52px 0; }
+.wb_sec h2 { font-size: clamp(30px, 7.4vw, 50px); }
+.wb_sec .wb_lead { margin-top: 12px; max-width: 38em; }
+
+.wb_hook p { font-size: 19px; line-height: 1.6; max-width: 40em; }
+.wb_hook p + p { margin-top: 16px; }
+.wb_hook p:first-child { font-family: var(--wb-body-bold); font-size: 21px; }
+
+/* 7 secrets */
+.wb_secrets { background: var(--wb-orange); }
+.wb_cards { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 14px; grid-template-columns: 1fr; counter-reset: s; }
+.wb_card { background: var(--wb-card); border: 3px solid var(--wb-ink); border-radius: 20px; padding: 18px 18px 20px; display: grid; grid-template-columns: 64px 1fr; gap: 14px; align-items: start; }
+.wb_pic { position: relative; width: 64px; height: 64px; color: var(--c); }
+.wb_pic svg { width: 100%; height: 100%; display: block; }
+.wb_pic i { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; font-family: var(--wb-display); font-size: 27px; color: var(--t); padding-top: 2px; }
+.wb_card h3 { font-family: var(--wb-body-bold); font-size: 18px; line-height: 1.3; }
+.wb_card p { margin-top: 6px; font-size: 15px; line-height: 1.5; color: var(--wb-muted); }
+.wb_card:nth-child(1) { --c: var(--wb-c1); --t: var(--wb-t1); }
+.wb_card:nth-child(2) { --c: var(--wb-c2); --t: var(--wb-t2); }
+.wb_card:nth-child(3) { --c: var(--wb-c3); --t: var(--wb-t3); }
+.wb_card:nth-child(4) { --c: var(--wb-c4); --t: var(--wb-t4); }
+.wb_card:nth-child(5) { --c: var(--wb-c5); --t: var(--wb-t5); }
+.wb_card:nth-child(6) { --c: var(--wb-c6); --t: var(--wb-t6); }
+.wb_card:nth-child(7) { --c: var(--wb-c7); --t: var(--wb-t7); }
+
+/* Pour qui / ce que vous repartez avec */
+.wb_two { display: grid; gap: 18px; }
+.wb_panel { background: var(--wb-card); border: 3px solid var(--wb-ink); border-radius: 22px; padding: 24px 20px; }
+.wb_panel h2 { font-size: clamp(28px, 6.8vw, 40px); }
+.wb_checks { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 12px; }
+.wb_checks li { position: relative; padding-left: 34px; font-size: 16.5px; line-height: 1.5; }
+.wb_checks li::before {
+  content: ""; position: absolute; left: 0; top: 2px; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--wb-orange) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23121921' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M3.5 8.5l3 3 6-6.5'/%3E%3C/svg%3E") center / 14px no-repeat;
+  border: 2px solid var(--wb-ink);
+}
+
+/* À propos */
+.wb_about { background: var(--wb-ink); color: var(--wb-cream); }
+.wb_about h2 { color: var(--wb-cream); }
+.wb_about p { max-width: 40em; font-size: 18px; line-height: 1.6; }
+.wb_about p + p { margin-top: 14px; }
+.wb_about .wb_text { margin-top: 18px; }
+.wb_stats { list-style: none; margin: 30px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.wb_stats li { border: 2px solid rgba(239, 230, 221, 0.3); border-radius: 18px; padding: 16px 14px; }
+.wb_stats b { display: block; font-family: var(--wb-display); font-weight: 400; font-size: 46px; line-height: 1; color: #f7d45a; }
+.wb_stats span { display: block; margin-top: 6px; font-size: 14px; line-height: 1.35; }
+.wb_stats li.is_placeholder { border: 2px dashed var(--wb-orange); }
+.wb_stats li.is_placeholder b { color: var(--wb-orange); font-size: 22px; line-height: 1.15; }
+.wb_cred { margin-top: 22px; font-family: var(--wb-body-bold); font-size: 14px; line-height: 1.7; letter-spacing: 0.04em; text-transform: uppercase; color: #f7d45a; }
+
+/* KEDGE */
+.wb_kedge { padding: 30px 0; background: var(--wb-cream); border-bottom: 3px solid var(--wb-ink); }
+.wb_kedge .wb_wrap { display: grid; gap: 16px; align-items: center; }
+.wb_kedge p { font-family: var(--wb-body-medium); font-size: 16px; max-width: 34em; }
+.wb_logo_slot { min-height: 64px; display: grid; place-items: center; border: 2px dashed var(--wb-ink); border-radius: 14px; padding: 10px 16px; font-family: var(--wb-body-bold); font-size: 13px; text-align: center; }
+
+/* Appel final */
+.wb_final { background: var(--wb-orange); padding: 52px 0 150px; }
+.wb_final h2 { font-size: clamp(32px, 8vw, 54px); text-align: center; }
+.wb_recap { margin-top: 12px; text-align: center; font-family: var(--wb-body-bold); font-size: 16px; }
+.wb_final .wb_countdown { max-width: 520px; margin-left: auto; margin-right: auto; }
+.wb_qa { margin: 24px auto 0; max-width: 520px; display: grid; gap: 8px; }
+.wb_qa div { background: rgba(255, 255, 255, 0.45); border-radius: 12px; padding: 10px 14px; font-size: 15px; }
+.wb_qa dt { display: inline; font-family: var(--wb-body-bold); }
+.wb_qa dd { display: inline; margin: 0 0 0 4px; }
+.wb_final .wb_form_card { max-width: 520px; margin: 18px auto 0; }
+
+/* Pied de page */
+.wb_foot { background: var(--wb-ink); color: var(--wb-cream); padding: 26px 0 30px; font-size: 14px; }
+.wb_foot .wb_wrap { display: flex; flex-wrap: wrap; gap: 10px 22px; justify-content: center; }
+.wb_foot a { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Bouton fixe mobile */
+.wb_sticky { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: rgba(239, 230, 221, 0.96); border-top: 3px solid var(--wb-ink); transform: translateY(110%); visibility: hidden; transition: transform 0.25s ease, visibility 0s 0.25s; }
+.wb_sticky.is_visible { transform: translateY(0); visibility: visible; transition: transform 0.25s ease, visibility 0s; }
+.wb_sticky .wb_btn { min-height: 52px; font-size: 19px; }
+
+/* Bandeau de consentement (uniquement si un outil de mesure est configuré) */
+.wb_consent_bar { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 60; background: var(--wb-ink); color: var(--wb-cream); border-radius: 16px; padding: 14px 16px; font-size: 14px; display: grid; gap: 10px; }
+.wb_consent_bar div { display: flex; gap: 8px; }
+.wb_consent_bar button { flex: 1; min-height: 44px; border-radius: 999px; border: 2px solid var(--wb-cream); background: transparent; color: var(--wb-cream); font: 15px var(--wb-body-bold); cursor: pointer; }
+.wb_consent_bar button.is_yes { background: var(--wb-cream); color: var(--wb-ink); }
+
+/* ---------- Page de remerciement ---------- */
+.wb_thanks { background: var(--wb-orange); padding: 36px 0 54px; min-height: 100vh; }
+.wb_thanks h1 { font-size: clamp(34px, 9vw, 60px); }
+.wb_thanks .wb_recap_line { margin-top: 12px; font-family: var(--wb-body-bold); font-size: 16px; }
+.wb_steps { margin: 26px 0 0; padding: 0; list-style: none; display: grid; gap: 16px; }
+.wb_step { background: var(--wb-card); border: 3px solid var(--wb-ink); border-radius: 22px; padding: 20px 18px; box-shadow: 0 6px 0 var(--wb-ink); }
+.wb_step h2 { font-size: clamp(24px, 6vw, 34px); }
+.wb_step p { margin-top: 8px; font-size: 15.5px; color: var(--wb-muted); }
+.wb_step .wb_actions { margin-top: 14px; display: grid; gap: 10px; }
+.wb_step .wb_btn { font-size: 18px; min-height: 54px; }
+.wb_choices { margin-top: 12px; display: grid; gap: 10px; }
+.wb_choices button { min-height: 50px; border: 2px solid var(--wb-ink); border-radius: 999px; background: #fff; font: 16px var(--wb-body-bold); color: var(--wb-ink); cursor: pointer; }
+.wb_choices button:hover, .wb_choices button.is_on { background: var(--wb-ink); color: var(--wb-cream); }
+.wb_msg { margin-top: 10px; font-family: var(--wb-body-bold); font-size: 15px; }
+
+/* ---------- Tablette et plus ---------- */
+@media (min-width: 700px) {
+  .wb_cards { grid-template-columns: repeat(2, 1fr); }
+  .wb_card:nth-child(7) { grid-column: 1 / -1; }
+  .wb_stats { grid-template-columns: repeat(4, 1fr); }
+  .wb_kedge .wb_wrap { grid-template-columns: 1fr 260px; gap: 30px; }
+  .wb_step .wb_actions { grid-template-columns: repeat(3, auto); justify-content: start; }
+  .wb_choices { grid-template-columns: repeat(3, auto); justify-content: start; }
+  .wb_btn { width: auto; }
+  .wb_form .wb_btn { width: 100%; }
+}
+@media (min-width: 900px) {
+  body.wb { font-size: 18px; }
+  .wb_hero { padding: 48px 0 70px; }
+  .wb_hero_grid { grid-template-columns: 1.15fr 0.85fr; gap: 56px; align-items: center; }
+  .wb_hero_main { order: 1; }
+  .wb_hero_photo { order: 2; display: block; position: relative; }
+  .wb_hero_photo img { width: 100%; height: auto; max-height: 640px; aspect-ratio: 4 / 5; border-radius: 28px; object-position: 50% 10%; box-shadow: 10px 10px 0 var(--wb-ink); }
+  .wb_hero_name { position: absolute; left: 16px; bottom: 16px; background: var(--wb-cream); border: 3px solid var(--wb-ink); border-radius: 14px; padding: 8px 12px; }
+  .wb_sec { padding: 84px 0; }
+  .wb_cards { grid-template-columns: repeat(12, 1fr); }
+  .wb_card { grid-column: span 3; grid-template-columns: 1fr; }
+  .wb_card:nth-child(n+5) { grid-column: span 4; }
+  .wb_card:nth-child(7) { grid-column: span 4; }
+  .wb_two { grid-template-columns: 1fr 1fr; gap: 24px; }
+  .wb_panel { padding: 34px 30px; }
+  .wb_sticky { display: none; }
+  .wb_final { padding-bottom: 84px; }
+  .wb_consent_bar { max-width: 520px; left: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .wb_btn, .wb_sticky { transition: none; }
+}
